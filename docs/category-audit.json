@@ -1,5 +1,5 @@
 {
-  "technologies": 6340,
+  "technologies": 6338,
   "findings": {
     "NAME_COLLISION": [],
     "SIGNAL_CASE_DROP": [],
@@ -1257,6 +1257,15 @@
         "source": "webappanalyzer-merged.json"
       },
       {
+        "name": "PushDaddy Whatsapp Chat",
+        "suggests": "Chatbot",
+        "categories": [
+          "Widget"
+        ],
+        "curated": false,
+        "source": "webappanalyzer-merged.json"
+      },
+      {
         "name": "Rapid Active CRM",
         "suggests": "Marketing Automation",
         "categories": [
@@ -1624,6 +1633,24 @@
         "suggests": "CMS",
         "categories": [
           "Localization"
+        ],
+        "curated": false,
+        "source": "webappanalyzer-merged.json"
+      },
+      {
+        "name": "WhatsApp Business Chat",
+        "suggests": "Chatbot",
+        "categories": [
+          "Widget"
+        ],
+        "curated": false,
+        "source": "webappanalyzer-merged.json"
+      },
+      {
+        "name": "WidgetWhats",
+        "suggests": "Chatbot",
+        "categories": [
+          "Widget"
         ],
         "curated": false,
         "source": "webappanalyzer-merged.json"

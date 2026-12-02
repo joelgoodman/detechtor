@@ -2673,14 +2673,6 @@
    "reviewer": "Claude (agent), from the product name, description and rules; not yet confirmed by a person",
    "date": "2026-11-27"
   },
-  "Joinchat": {
-   "ledger_categories": [],
-   "status": "agent-reviewed",
-   "what_it_is": "Joinchat is a tool that enables businesses to convert customer conversations into sales or leads through integrated communication features.",
-   "reviewer": "2026-11 detection review findings (agent)",
-   "date": "2026-11-15",
-   "known_mismatch": "a WhatsApp click-to-chat button, not a chat or chatbot product (2026-11 detection review findings); the category correction is in the proposed engine category-corrections batch, not made yet (2026-11-27)"
-  },
   "Joomla": {
    "ledger_categories": [
     "CMS"
@@ -3122,14 +3114,6 @@
    "what_it_is": "fits. Mailchimp asset CDN (chimpstatic.com — mcjs-connected tracking loader) plus the list-manage.com hosted-signup-form domain.",
    "reviewer": "2026-11 detection review, CRM and MA reviewer (agent)",
    "date": "2026-11-15"
-  },
-  "MailChimp for WordPress": {
-   "ledger_categories": [],
-   "status": "agent-reviewed",
-   "what_it_is": "duplicate / connector: WordPress connector plugin for Mailchimp, not a product the institution licenses. MailChimp for WordPress is an email marketing plugin that enables you to build subscriber lists.",
-   "reviewer": "2026-11 detection review, CRM and MA reviewer (agent)",
-   "date": "2026-11-15",
-   "known_mismatch": "the WordPress connector plugin for Mailchimp, not a product an institution licenses (2026-11 detection review, CRM and MA reviewer); the category correction is in the proposed engine category-corrections batch, not made yet (2026-11-27)"
   },
   "Mailercloud": {
    "ledger_categories": [
@@ -4172,10 +4156,11 @@
    "status": "unreviewed"
   },
   "PushDaddy Whatsapp Chat": {
-   "ledger_categories": [
-    "Chatbot"
-   ],
-   "status": "unreviewed"
+   "ledger_categories": [],
+   "status": "reviewed",
+   "what_it_is": "PushDaddy's Shopify WhatsApp click-to-chat button, not a chat or chatbot product. Filed under Widget, not one of the six ledger categories.",
+   "reviewer": "Joel",
+   "date": "2026-12-02"
   },
   "Pushe": {
    "ledger_categories": [
@@ -4491,11 +4476,10 @@
   },
   "RockRMS": {
    "ledger_categories": [],
-   "status": "agent-reviewed",
-   "what_it_is": "not a web CMS (other product class). Rock RMS is a free, open-source Relationship Management System (RMS) built for churches and businesses.",
-   "reviewer": "2026-11 detection review, CMS reviewer (agent)",
-   "date": "2026-11-15",
-   "known_mismatch": "a church relationship-management system, not a web CMS (2026-11 detection review, CMS reviewer); the category correction is in the proposed engine category-corrections batch, not made yet (2026-11-27)"
+   "status": "reviewed",
+   "what_it_is": "church relationship-management system (Rock RMS), not a web CMS. Business Software only.",
+   "reviewer": "Joel",
+   "date": "2026-12-02"
   },
   "Roojoom": {
    "ledger_categories": [
@@ -5708,16 +5692,18 @@
    "status": "unreviewed"
   },
   "WhatsApp Business Chat": {
-   "ledger_categories": [
-    "Chatbot"
-   ],
-   "status": "unreviewed"
+   "ledger_categories": [],
+   "status": "reviewed",
+   "what_it_is": "WhatsApp click-to-chat button (api.whatsapp.com/send links, the creame-whatsapp-me / Joinchat plugin), not a chat or chatbot product. Filed under Widget, not one of the six ledger categories. Joinchat is an alias of this entry.",
+   "reviewer": "Joel",
+   "date": "2026-12-02"
   },
   "WidgetWhats": {
-   "ledger_categories": [
-    "Chatbot"
-   ],
-   "status": "unreviewed"
+   "ledger_categories": [],
+   "status": "reviewed",
+   "what_it_is": "WhatsApp click-to-chat button widget, not a chat or chatbot product. Filed under Widget, not one of the six ledger categories.",
+   "reviewer": "Joel",
+   "date": "2026-12-02"
   },
   "Wikit Live Chat": {
    "ledger_categories": [

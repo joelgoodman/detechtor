@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### RockRMS, MailChimp for WordPress and WhatsApp buttons: the three known mismatches resolved (2026-12-02)
+
+**Changed** — Joel's rulings of 2026-12-02 on the three `known_mismatch` notes the 2026-11 detection
+review left in `patterns/ledger-category-review.json` (now zero):
+
+- **RockRMS** (a church relationship-management system) files under `Business Software` only; the
+  2026-08-10 override also put it under `CMS`.
+- **MailChimp for WordPress** is an alias of **Mailchimp** (`patterns/technology-aliases.json`): the
+  plugin is evidence the school uses Mailchimp (Marketing Automation). The merge unions its rules
+  (`mc4wp` global, the `/wp-content/plugins/mailchimp-for-wp/` script and stylesheet) into Mailchimp;
+  its bounded-wildcard rewrite and its script negative-corpus allowlist entry move to Mailchimp, and its
+  own category override is removed.
+- **WhatsApp click-to-chat buttons are Widget, not Chatbot.** `WhatsApp Business Chat`,
+  `PushDaddy Whatsapp Chat` and `WidgetWhats` now file under `Widget`; **Joinchat** is an alias of
+  WhatsApp Business Chat (the same creame-whatsapp-me plugin), its rules unioned into it. The two
+  allowlist entries for those script rules are removed (Widget is not a ledger category).
+
+The review entries for RockRMS and the three WhatsApp buttons are `reviewed` (Joel) with no ledger
+categories; the Joinchat and MailChimp for WordPress entries are gone (alias names are not loaded). A
+dictionary built before this commit puts all of them back in their old categories, and brings the two
+alias names back as separate technologies.
+
 ### Microsoft SharePoint leaves CMS for a new Website Platform category (2026-12-02)
 
 **Changed** — Joel's ruling of 2026-12-02: SharePoint is not a CMS, even where a minority serve their

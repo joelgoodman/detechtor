@@ -271,14 +271,15 @@
     },
     "PushDaddy Whatsapp Chat": {
       "categories": [
-        "Chatbot"
+        "Widget"
       ],
       "was": [
         "Ecommerce",
-        "Ecommerce Marketing"
+        "Ecommerce Marketing",
+        "Chatbot"
       ],
-      "reason": "A WhatsApp chat widget — conversational interface, not an ecommerce platform.",
-      "decided": "2026-08-09"
+      "reason": "PushDaddy's Shopify WhatsApp chat button (div.pushdaddy-chats; implies WhatsApp Business Chat). Joel 2026-12-02: a WhatsApp click-to-chat button opens a WhatsApp conversation; it is not a chat or chatbot product, so it files under Widget, not Chatbot.",
+      "decided": "2026-12-02"
     },
     "4Partners CMS": {
       "categories": [
@@ -13166,19 +13167,6 @@
       "institutions": 7,
       "decided": "2026-08-10"
     },
-    "MailChimp for WordPress": {
-      "categories": [
-        "Marketing Automation",
-        "WordPress Plugin"
-      ],
-      "was": [
-        "WordPress Plugin",
-        "JavaScript Framework"
-      ],
-      "reason": "Email marketing plugin, not a framework for application structure.",
-      "institutions": 7,
-      "decided": "2026-08-10"
-    },
     "Intersection Observer": {
       "categories": [
         "Performance Optimization",
@@ -13257,17 +13245,16 @@
     },
     "RockRMS": {
       "categories": [
-        "Business Software",
-        "CMS"
+        "Business Software"
       ],
       "was": [
         "CMS",
         "Advertising",
         "JavaScript Framework"
       ],
-      "reason": "Church management system application, not a JS framework.",
-      "institutions": 1,
-      "decided": "2026-08-10"
+      "reason": "Joel 2026-12-02: Rock RMS is a church relationship-management system, never a web CMS. Business Software only (the 2026-08-10 override also filed it under CMS).",
+      "institutions": 0,
+      "decided": "2026-12-02"
     },
     "Repro": {
       "categories": [
@@ -32020,6 +32007,26 @@
       "reason": "Ad Astra is course and space scheduling — genuinely a booking system, not a student-success platform.",
       "institutions": 76,
       "decided": "2026-08-10"
+    },
+    "WhatsApp Business Chat": {
+      "categories": [
+        "Widget"
+      ],
+      "was": [
+        "Chatbot"
+      ],
+      "reason": "Joel 2026-12-02: a WhatsApp click-to-chat button opens a WhatsApp conversation; it is not a chat or chatbot product, so it files under Widget, not Chatbot. Joinchat is an alias of this entry (technology-aliases.json).",
+      "decided": "2026-12-02"
+    },
+    "WidgetWhats": {
+      "categories": [
+        "Widget"
+      ],
+      "was": [
+        "Chatbot"
+      ],
+      "reason": "WidgetWhats is a WhatsApp click-to-chat button widget (widgetwhats.com). Joel 2026-12-02: a WhatsApp click-to-chat button opens a WhatsApp conversation; it is not a chat or chatbot product, so it files under Widget, not Chatbot.",
+      "decided": "2026-12-02"
     }
   }
 }
