@@ -252,5 +252,12 @@ test('UNI-223: the eight BuiltWith-curated categories absorbed into the vocabula
     assert.ok(CANONICAL_CATEGORIES.has(name), `${name} must be canonical`);
     assert.equal(mapCategory(name.toLowerCase()), name, `${name} must resolve case-insensitively`);
   }
-  assert.equal(CANONICAL_CATEGORIES.size, 71, 'vocabulary is 63 + 8 absorbed');
+  assert.equal(CANONICAL_CATEGORIES.size, 72, 'vocabulary is 63 + 8 absorbed + Website Platform');
+});
+
+test('Website Platform is canonical and non-signal (Joel 2026-12-02: SharePoint is not a CMS)', () => {
+  const { CANONICAL_CATEGORIES, SIGNAL_CATEGORIES, mapCategory } = require(path.resolve(__dirname, '../src/category-mapping.js'));
+  assert.ok(CANONICAL_CATEGORIES.has('Website Platform'));
+  assert.equal(mapCategory('website platform'), 'Website Platform');
+  assert.ok(!SIGNAL_CATEGORIES.has('Website Platform'));
 });

@@ -209,6 +209,10 @@ const STRING_ONLY_CATEGORIES = [
   'Maps & Virtual Tours',
   'Personalization & CRO',
   'AI Tools',
+  // 2026-12-02 (Joel): SharePoint is not a CMS. Website Platform holds products that serve a public
+  // site's pages without being a web CMS; SharePoint is its first and only member. Non-signal: it
+  // does not join SIGNAL_CATEGORIES or the ledger categories, so no escalation or gate changes.
+  'Website Platform',
 ];
 
 /** The complete vocabulary: every name mapCategory can legitimately produce. */

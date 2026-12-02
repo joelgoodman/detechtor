@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Microsoft SharePoint leaves CMS for a new Website Platform category (2026-12-02)
+
+**Changed** — Joel's ruling of 2026-12-02: SharePoint is not a CMS, even where a minority serve their
+public site from it. `patterns/category-overrides.json` now files it under `Business Software` and
+`Website Platform` (was `Business Software` and `CMS`), which supersedes the 2026-09-03 last-resort
+ruling. `Website Platform` joins the vocabulary as a string-only, non-signal category
+(`src/category-mapping.js`) for products that serve a public site's pages without being a web CMS;
+SharePoint is its only member. It is not a ledger category, so the SharePoint entry in
+`patterns/ledger-category-review.json` is now `reviewed` (Joel) with no ledger categories and no
+`known_mismatch`. A dictionary built before this commit puts SharePoint back under CMS.
+
 ### Tiered detection escalates per ledger category, on loadable evidence (2026-11-27)
 
 **Changed** — `src/tiered-detect.js`. Escalation stopped for all six ledger categories on the first
