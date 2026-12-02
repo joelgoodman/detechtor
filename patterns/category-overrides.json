@@ -14461,14 +14461,14 @@
     "Microsoft SharePoint": {
       "categories": [
         "Business Software",
-        "CMS"
+        "Website Platform"
       ],
       "was": [
         "CMS"
       ],
-      "reason": "SharePoint hosts public university sites; alone it IS the CMS (UNI-223 R30/R31, Joel 2026-09-03), beside another CMS it is a portal/intranet — the store ranks it last-resort.",
-      "institutions": 2,
-      "decided": "2026-09-03"
+      "reason": "Joel 2026-12-02: SharePoint is not a CMS, even where a minority run a public site on it. It goes in Website Platform, a new category for products that serve a public site's pages without being a web CMS (SharePoint is the first and only member). Supersedes the 2026-09-03 last-resort ruling (UNI-223 R30/R31) that filed it under CMS.",
+      "institutions": 3,
+      "decided": "2026-12-02"
     },
     "Blackboard Transact": {
       "categories": [

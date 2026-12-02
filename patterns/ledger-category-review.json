@@ -3290,11 +3290,10 @@
   },
   "Microsoft SharePoint": {
    "ledger_categories": [],
-   "status": "agent-reviewed",
-   "what_it_is": "portal / intranet / collaboration. SharePoint is a cloud-based collaborative platform to manage and share content.",
-   "reviewer": "2026-11 detection review, CMS reviewer (agent)",
-   "date": "2026-11-15",
-   "known_mismatch": "the 2026-11 CMS reviewer grouped SharePoint as a portal / intranet / collaboration product, not a web CMS; no decision recorded yet (2026-11-27), needs Joel"
+   "status": "reviewed",
+   "what_it_is": "portal / intranet / collaboration platform, not a web CMS. Where it serves a public site's pages it is filed under Website Platform (not one of the six ledger categories) beside Business Software.",
+   "reviewer": "Joel",
+   "date": "2026-12-02"
   },
   "Microweber": {
    "ledger_categories": [

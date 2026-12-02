@@ -29,15 +29,15 @@ test('overrides, higher_ed and aliases are reflected', () => {
   assert.equal(d.categories.length, CANONICAL_CATEGORIES.size);
 });
 
-// UNI-223 R30/R31. SharePoint hosts real public university sites, so it must reach the store as a
-// CMS candidate — but it is also a genuine intranet/document platform, hence BOTH categories. The
-// "only when it is alone" half of the rule is the store's (technologies.last_resort); deTECHtor's
-// job is only to stop dropping the CMS category on the floor.
-test('Microsoft SharePoint files under both Business Software and CMS', () => {
+// Joel 2026-12-02: SharePoint is not a CMS (this supersedes the UNI-223 R30/R31 last-resort ruling).
+// It is a genuine intranet/document platform (Business Software) that some institutions also use to
+// serve their public site, so it files under Website Platform. Neither is a signal category, so the
+// dictionary load no longer puts it back under CMS.
+test('Microsoft SharePoint files under Business Software and Website Platform, never CMS', () => {
   const d = buildDictionary({ version: 'test' });
   const sp = d.technologies.find((t) => t.name === 'Microsoft SharePoint');
   assert.ok(sp, 'Microsoft SharePoint is in the dictionary');
-  assert.ok(sp.categories.includes('CMS'), `expected CMS in ${JSON.stringify(sp.categories)}`);
-  assert.ok(sp.categories.includes('Business Software'), `expected Business Software in ${JSON.stringify(sp.categories)}`);
-  assert.equal(sp.is_signal, true);
+  assert.deepEqual([...sp.categories].sort(), ['Business Software', 'Website Platform']);
+  assert.ok(!sp.categories.includes('CMS'), `expected no CMS in ${JSON.stringify(sp.categories)}`);
+  assert.equal(sp.is_signal, false);
 });
