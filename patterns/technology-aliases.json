@@ -23,7 +23,9 @@
     "Crisp Live Chat": "Crisp",
     "Zendesk Chat": "Zopim",
     "Genesys Chat": "Bold Chat",
-    "BDOW": "Sumo"
+    "BDOW": "Sumo",
+    "Joinchat": "WhatsApp Business Chat",
+    "MailChimp for WordPress": "Mailchimp"
   },
   "reasons": {
     "Salesforce Education Cloud": "One product, one name (2026-11-16 detection review, finding 4). Nothing on a Salesforce org host distinguishes Education Cloud from Sales Cloud, EDA, TargetX or EnrollmentRx, so the curated entry that carried this name was the generic Salesforce-org signal under an edition name it could not support; it was renamed to `Salesforce` (higher-ed-crm.json), and the second `Salesforce` entry, which fired on the same orgs through an unbounded `(?<!work)force\\.com` and duplicated every one of its 16 live rows, was folded into it. This alias keeps any definition still carrying the old name (a restored file, an older artifact being replayed) from coming back as a separate technology.",
@@ -35,6 +37,8 @@
     "Crisp Live Chat": "Same widget (client.crisp.chat) under the WebAppAnalyzer name; identical rules to curated `Crisp`. (2026-11-16 detection review, finding 7: one signal, two ledger rows.) The canonical is the name the other ledger sources (BuiltWith, WhatCMS) already use, so a deTECHtor row corroborates theirs.",
     "Zendesk Chat": "Zopim is Zendesk Chat's legacy embed (v2.zopim.com); the base `Zendesk Chat` entry fired on exactly that host, so both rows came from one tag. Canonical `Zopim`: BuiltWith holds 256 Zopim rows and 0 Zendesk Chat rows in the ledger. (2026-11-16 detection review, finding 7: one signal, two ledger rows.) The canonical is the name the other ledger sources (BuiltWith, WhatCMS) already use, so a deTECHtor row corroborates theirs.",
     "Genesys Chat": "BoldChat was sold by LogMeIn to Genesys; the base `Genesys Chat` entry fired on the same boldchat.com host as `Bold Chat`. Canonical `Bold Chat`: BuiltWith holds 56 Bold Chat rows and 0 Genesys Chat rows. (2026-11-16 detection review, finding 7: one signal, two ledger rows.) The canonical is the name the other ledger sources (BuiltWith, WhatCMS) already use, so a deTECHtor row corroborates theirs.",
-    "BDOW": "BDOW is Sumo's later brand; the two base entries carry identical rules (sumo.com / sumome.com, the sumo globals). Canonical `Sumo`: BuiltWith holds 23 Sumo rows and 0 BDOW rows. (2026-11-16 detection review, finding 7: one signal, two ledger rows.) The canonical is the name the other ledger sources (BuiltWith, WhatCMS) already use, so a deTECHtor row corroborates theirs."
+    "BDOW": "BDOW is Sumo's later brand; the two base entries carry identical rules (sumo.com / sumome.com, the sumo globals). Canonical `Sumo`: BuiltWith holds 23 Sumo rows and 0 BDOW rows. (2026-11-16 detection review, finding 7: one signal, two ledger rows.) The canonical is the name the other ledger sources (BuiltWith, WhatCMS) already use, so a deTECHtor row corroborates theirs.",
+    "Joinchat": "Joel 2026-12-02: Joinchat (the creame-whatsapp-me WordPress plugin, joinchat.min.js) is a WhatsApp click-to-chat button, the same thing the WhatsApp Business Chat entry already detects through the same plugin path. Folded into `WhatsApp Business Chat`, which files under Widget, not Chatbot. The merge unions Joinchat's rules (joinchat_obj, /js/joinchat.min.js) into the canonical.",
+    "MailChimp for WordPress": "Joel 2026-12-02: the MC4WP plugin is the WordPress connector for Mailchimp, not a product an institution licenses; it is evidence the school uses Mailchimp. Folded into `Mailchimp` (Marketing Automation). The merge unions the plugin's rules (mc4wp global, /wp-content/plugins/mailchimp-for-wp/ script and stylesheet) into the canonical; its implies/requires ride along but are not evaluated by the engine."
   }
 }

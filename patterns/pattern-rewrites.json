@@ -2819,15 +2819,6 @@
         }
       ]
     },
-    "MailChimp for WordPress": {
-      "scriptSrc": [
-        {
-          "from": "/wp-content/plugins/mailchimp-for-wp/.+\\.js(?:\\?ver=(\\d+(?:\\.\\d+)+))?",
-          "to": "/wp-content/plugins/mailchimp-for-wp/.{1,80}\\.js(?:\\?ver=(\\d+(?:\\.\\d+)+))?",
-          "basis": "corpus:IDENTICAL"
-        }
-      ]
-    },
     "Mailchimp": {
       "html": [
         {
@@ -2841,6 +2832,11 @@
           "from": "cdn-images\\.mailchimp\\.com/[^>]*\\.css",
           "to": "cdn-images\\.mailchimp\\.com/[^>]{0,250}\\.css",
           "basis": "corpus:IDENTICAL(unobserved-default-bound)"
+        },
+        {
+          "from": "/wp-content/plugins/mailchimp-for-wp/.+\\.js(?:\\?ver=(\\d+(?:\\.\\d+)+))?",
+          "to": "/wp-content/plugins/mailchimp-for-wp/.{1,80}\\.js(?:\\?ver=(\\d+(?:\\.\\d+)+))?",
+          "basis": "corpus:IDENTICAL"
         }
       ]
     },

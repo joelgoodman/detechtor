@@ -178,14 +178,6 @@
       "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: upr.edu (first-party); luthercollege.edu (first-party); acsenda.com (first-party)."
     },
     {
-      "technology": "Joinchat",
-      "pattern": "/js/joinchat\\.min\\.js",
-      "class": "self-hosted software path",
-      "maxOffDomains": 2,
-      "decided": "2026-11-27",
-      "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: agora.edu (first-party); riogrande.edu (first-party)."
-    },
-    {
       "technology": "Joomla",
       "pattern": "com_content",
       "class": "self-hosted software path",
@@ -218,12 +210,12 @@
       "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: brookes.ac.uk (first-party); norquest.ca (first-party); uwgb.edu (first-party)."
     },
     {
-      "technology": "MailChimp for WordPress",
+      "technology": "Mailchimp",
       "pattern": "/wp-content/plugins/mailchimp-for-wp/.{1,80}\\.js(?:\\?ver=(\\d+(?:\\.\\d+)+))?",
       "class": "self-hosted software path",
       "maxOffDomains": 4,
-      "decided": "2026-11-27",
-      "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: cegepvalleyfield.ca (first-party); langston.edu (first-party); pfi.edu (first-party)."
+      "decided": "2026-12-02",
+      "reason": "The MailChimp for WordPress plugin path, now a rule of Mailchimp (alias, Joel 2026-12-02). 2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: cegepvalleyfield.ca (first-party); langston.edu (first-party); pfi.edu (first-party)."
     },
     {
       "technology": "Mautic",
@@ -360,14 +352,6 @@
       "maxOffDomains": 9,
       "decided": "2026-11-27",
       "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: lcsc.edu (first-party); ayrshire.ac.uk (first-party); usf.edu (first-party)."
-    },
-    {
-      "technology": "WhatsApp Business Chat",
-      "pattern": "/plugins/creame-whatsapp-me.{0,80}joinchat\\.min\\.js",
-      "class": "self-hosted software path",
-      "maxOffDomains": 2,
-      "decided": "2026-11-27",
-      "reason": "2026-11 detection review triage (self-hosted software path): the product is installed on the institution's own server, so its assets are served first-party from the institution's host and can never name a vendor host; the path names the software. Top off-vendor domains on the committed fixture: agora.edu (first-party); riogrande.edu (first-party)."
     },
     {
       "technology": "WordPress",
