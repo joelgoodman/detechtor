@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Archived-HTML evidence skips DOM selectors that cannot match (UNI-733, 2026-12-05)
+
+**Performance** — `evidenceFromHtml` ran all ~1,600 `domPlan` selectors through cheerio on every page, each
+a full DOM walk. `src/selector-prefilter.js` walks the page once into a set of the tags, attributes, ids and
+classes it contains, and skips a selector only when every comma alternative needs one the page lacks
+(pseudo-classes, `[a!=b]` and anything css-what cannot parse never cause a skip). Over the whole 4,215-page
+corpus `domNodes` is byte-identical with and without it (`scripts/dom-nodes-golden.js`), and evidence
+building is about 25% faster: median 492 to 369 ms, p95 1,663 to 1,262 ms per page (12 workers, same
+machine). `css-what` (the parser cheerio already uses) becomes a direct dependency.
+
 ### RockRMS, MailChimp for WordPress and WhatsApp buttons: the three known mismatches resolved (2026-12-02)
 
 **Changed** — Joel's rulings of 2026-12-02 on the three `known_mismatch` notes the 2026-11 detection
