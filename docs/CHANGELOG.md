@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Archived-HTML evidence answers DOM selectors from a page index (UNI-733 phase 2, 2026-12-05)
+
+**Performance** — the phase-1 walk now also records, per token (`<tag`, `[attr`, `#id`, `.class`), the
+elements that carry it in document order. Each remaining selector is answered by cheerio's own
+`.filter(selector)` over the elements carrying its rightmost compound's rarest token, instead of a full DOM
+search; selectors with pseudo-classes, or an alternative whose rightmost compound names no token (`*`,
+`[a!=b]`), still use `$()`. Over the 4,215-page corpus `domNodes` stays byte-identical, and evidence building
+falls from a median of 467 to 34 ms per page (p95 1,519 to 106 ms). Single-threaded CPU per page for
+evidence + matching goes from 270 to 115 ms: matching (90 ms) is now the larger part.
+
 ### Archived-HTML evidence skips DOM selectors that cannot match (UNI-733, 2026-12-05)
 
 **Performance** — `evidenceFromHtml` ran all ~1,600 `domPlan` selectors through cheerio on every page, each

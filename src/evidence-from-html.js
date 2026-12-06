@@ -10,7 +10,7 @@
 'use strict';
 const cheerio = require('cheerio');
 const { pageHostOf } = require('./rule-matches');
-const { pageTokens, couldMatch } = require('./selector-prefilter');
+const { pageTokens, couldMatch, candidateElements } = require('./selector-prefilter');
 
 const MAX_NODES = 25;   // same bound as the browser path: enough for "any match"
 const MAX_TEXT = 500;   // dom text regexes are anchored and short
@@ -49,15 +49,17 @@ function evidenceFromHtml(html, domPlan, options = {}) {
     }
   });
 
-  // UNI-733: one walk of the page lists every tag/attribute/id/class it has; a selector that needs one it
-  // lacks cannot match and is not run (about a fifth of the plan on a typical page). Same domNodes either way.
+  // UNI-733: one walk of the page indexes every tag/attribute/id/class it has. A selector that needs one the
+  // page lacks cannot match and is not run; the rest are matched by cheerio's own filter over only the elements
+  // carrying their rarest token, instead of a full DOM search each. Same domNodes either way.
   const tokens = domPlan && domPlan.length ? pageTokens($) : null;
   const domNodes = {};
   for (const spec of domPlan || []) {
     if (!couldMatch(spec, tokens)) continue;
     let els;
     try {
-      els = $(spec.selector);
+      const candidates = candidateElements(spec, tokens);
+      els = candidates ? (candidates.length ? $(candidates).filter(spec.selector) : $([])) : $(spec.selector);
     } catch {
       continue; // malformed selector; lint-dom-rules gates these at CI
     }

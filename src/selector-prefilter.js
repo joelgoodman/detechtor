@@ -1,83 +1,138 @@
-// src/selector-prefilter.js — skip DOM-plan selectors that cannot match a page (UNI-733).
+// src/selector-prefilter.js — answer DOM-plan selectors without a full DOM walk each (UNI-733).
 //
-// evidenceFromHtml runs every domPlan selector (~1,600) through cheerio, and each is a full DOM walk whose cost
-// barely depends on page size. Most of them name a tag, attribute, id or class the page does not contain at
-// all. This module answers "could this selector match?" from one walk of the page, so those are never run.
+// evidenceFromHtml runs every domPlan selector (~1,600) through cheerio, and each `$(selector)` is a full DOM
+// walk whose cost barely depends on page size. One walk of the page instead builds an index: for every token
+// (`<tag`, `[attr`, `#id`, `.class`, case-folded) the elements that carry it, in document order. Then:
 //
-// Soundness is the whole contract: a selector is skipped only when EVERY comma alternative requires a token
-// the page provably lacks. Two rules keep that true:
-//   * the page index over-reports: names and id/class values are case-folded, classes are split exactly as
-//     css-select splits them, so the index holds every token css-select could match (and some it could not);
-//   * the requirements under-report: only plain tag / attribute-presence / id / class parts of the top-level
-//     compounds count. Pseudo-classes (`:not(...)`, `:has(...)`) add nothing, `[a!=b]` (matches elements
-//     WITHOUT the attribute) adds nothing, a namespaced part or a selector css-what cannot parse disables the
-//     filter for that selector (it then runs exactly as before).
+//   phase 1  a selector is SKIPPED when every comma alternative requires a token the page lacks;
+//   phase 2  otherwise, when every alternative's rightmost compound names a token, the selector is answered by
+//            cheerio's own `.filter(selector)` over just the elements carrying that alternative's rarest token
+//            (unioned, document order). Matching semantics stay cheerio's; only the search is narrowed.
+//
+// Soundness is the whole contract:
+//   * the index over-reports: names and id/class values are case-folded and classes are split exactly as
+//     css-select splits them, so every element css-select could match is listed under the token;
+//   * requirements under-report: only plain tag / attribute-presence / id / class parts count. `[a!=b]`
+//     (matches elements WITHOUT the attribute) adds nothing; a namespaced part or a selector css-what cannot
+//     parse disables both phases for that selector, and any pseudo-class disables phase 2 (positional and
+//     scope pseudos behave differently under `.filter` than under `$()`). Such selectors run exactly as before;
+//   * the walk follows `children` exactly as css-select's findAll does (template content included), in
+//     pre-order, so candidates are the reachable elements in the order `$()` returns them.
 // scripts/dom-nodes-golden.js proves it on the whole corpus: domNodes byte-identical with and without it.
 'use strict';
 const { parse } = require('css-what');
 
-const requirementsCache = new WeakMap(); // domPlan spec -> string[][] | null
+const COMBINATORS = new Set(['adjacent', 'child', 'descendant', 'parent', 'sibling', 'column-combinator']);
+const planCache = new WeakMap(); // domPlan spec -> { required: string[][] | null, subject: string[][] | null }
 
-/** Required tokens per comma alternative, or null when the selector must always run. */
-function selectorRequirements(selector) {
-  let ast;
-  try {
-    ast = parse(selector);
-  } catch {
-    return null; // cheerio would throw too; let it, as before
-  }
-  const alternatives = [];
-  for (const alternative of ast) {
-    const tokens = [];
-    for (const part of alternative) {
-      if (part.namespace) return null;
-      if (part.type === 'tag') tokens.push(`<${part.name.toLowerCase()}`);
-      else if (part.type === 'attribute') {
-        if (part.action === 'not') continue; // [a!=b] matches elements without the attribute
-        const name = part.name.toLowerCase();
-        tokens.push(`[${name}`);
-        if (name === 'id' && part.action === 'equals' && part.value) tokens.push(`#${part.value.toLowerCase()}`);
-        if (name === 'class' && part.action === 'element' && part.value && !/\s/.test(part.value)) {
-          tokens.push(`.${part.value.toLowerCase()}`);
-        }
-      }
-      // combinators, universal, pseudo-classes and pseudo-elements require nothing
-    }
-    alternatives.push(tokens);
-  }
-  return alternatives;
-}
-
-function requirementsFor(spec) {
-  if (!requirementsCache.has(spec)) requirementsCache.set(spec, selectorRequirements(spec.selector));
-  return requirementsCache.get(spec);
-}
-
-/** Every token any element of the parsed document carries: `<tag`, `[attr`, `#id`, `.class`, case-folded. */
-function pageTokens($) {
-  const tokens = new Set();
-  const stack = [...$.root().toArray()];
-  while (stack.length) {
-    const node = stack.pop();
-    if (node.attribs && node.name) {
-      tokens.add(`<${node.name.toLowerCase()}`);
-      for (const [key, value] of Object.entries(node.attribs)) {
-        const name = key.toLowerCase();
-        tokens.add(`[${name}`);
-        if (name === 'id') tokens.add(`#${value.toLowerCase()}`);
-        else if (name === 'class') for (const c of value.split(/\s+/)) if (c) tokens.add(`.${c.toLowerCase()}`);
-      }
-    }
-    if (node.children) for (const child of node.children) stack.push(child);
+function tokensOf(part) {
+  if (part.type === 'tag') return [`<${part.name.toLowerCase()}`];
+  if (part.type !== 'attribute' || part.action === 'not') return []; // [a!=b] matches elements without a
+  const name = part.name.toLowerCase();
+  const tokens = [`[${name}`];
+  if (name === 'id' && part.action === 'equals' && part.value) tokens.push(`#${part.value.toLowerCase()}`);
+  if (name === 'class' && part.action === 'element' && part.value && !/\s/.test(part.value)) {
+    tokens.push(`.${part.value.toLowerCase()}`);
   }
   return tokens;
 }
 
-/** false only when the selector provably cannot match a page with these tokens. */
-function couldMatch(spec, tokens) {
-  const alternatives = requirementsFor(spec);
-  if (!alternatives) return true;
-  return alternatives.some((required) => required.every((t) => tokens.has(t)));
+/**
+ * required: tokens per comma alternative (all compounds), or null when nothing can be said.
+ * subject:  tokens of each alternative's rightmost compound, or null when phase 2 cannot answer the selector.
+ */
+function compileSelector(selector) {
+  let ast;
+  try {
+    ast = parse(selector);
+  } catch {
+    return { required: null, subject: null }; // cheerio would throw too; let it, as before
+  }
+  const required = [];
+  let subject = [];
+  for (const alternative of ast) {
+    if (alternative.some((p) => p.namespace)) return { required: null, subject: null };
+    if (alternative.some((p) => p.type === 'pseudo' || p.type === 'pseudo-element')) subject = null;
+    required.push(alternative.flatMap(tokensOf));
+    if (subject) {
+      let last = alternative.length;
+      while (last > 0 && !COMBINATORS.has(alternative[last - 1].type)) last--;
+      const own = alternative.slice(last).flatMap(tokensOf);
+      if (own.length) subject.push(own);
+      else subject = null; // `*`, `[a!=b]` alone: no element list to start from
+    }
+  }
+  return { required, subject };
 }
 
-module.exports = { selectorRequirements, pageTokens, couldMatch };
+/** Required tokens per comma alternative, or null when the selector must always run. */
+function selectorRequirements(selector) {
+  return compileSelector(selector).required;
+}
+
+function planFor(spec) {
+  if (!planCache.has(spec)) planCache.set(spec, compileSelector(spec.selector));
+  return planCache.get(spec);
+}
+
+/**
+ * One pre-order walk of the parsed document: token -> elements carrying it (document order, each once), plus
+ * every element's document position. The returned Map answers `.has(token)` for couldMatch.
+ */
+function pageTokens($) {
+  const index = new Map();
+  const position = new Map();
+  const add = (token, el) => {
+    const list = index.get(token);
+    if (!list) index.set(token, [el]);
+    else if (list[list.length - 1] !== el) list.push(el);
+  };
+  const stack = $.root().toArray().reverse();
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.attribs && node.name) {
+      position.set(node, position.size);
+      add(`<${node.name.toLowerCase()}`, node);
+      for (const [key, value] of Object.entries(node.attribs)) {
+        const name = key.toLowerCase();
+        add(`[${name}`, node);
+        if (name === 'id') add(`#${value.toLowerCase()}`, node);
+        else if (name === 'class') for (const c of value.split(/\s+/)) if (c) add(`.${c.toLowerCase()}`, node);
+      }
+    }
+    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) stack.push(node.children[i]);
+  }
+  index.position = position;
+  return index;
+}
+
+/** false only when the selector provably cannot match a page with this index. */
+function couldMatch(spec, index) {
+  const { required } = planFor(spec);
+  if (!required) return true;
+  return required.some((tokens) => tokens.every((t) => index.has(t)));
+}
+
+/**
+ * Elements, in document order, that include every element the selector can match; null when phase 2 cannot
+ * answer it (the caller then runs the full `$()` search).
+ */
+function candidateElements(spec, index) {
+  const { subject } = planFor(spec);
+  if (!subject) return null;
+  const lists = [];
+  for (const tokens of subject) {
+    let best = null;
+    for (const t of tokens) {
+      const list = index.get(t) || [];
+      if (!best || list.length < best.length) best = list;
+      if (!best.length) break;
+    }
+    if (best.length) lists.push(best);
+  }
+  if (lists.length <= 1) return lists[0] || [];
+  const position = index.position;
+  return [...new Set(lists.flat())].sort((a, b) => position.get(a) - position.get(b));
+}
+
+module.exports = { selectorRequirements, compileSelector, pageTokens, couldMatch, candidateElements };
