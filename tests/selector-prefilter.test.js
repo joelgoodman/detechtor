@@ -81,3 +81,54 @@ test('the shipped domPlan is analyzable and the filter is active', () => {
   const skipped = plan.filter((s) => !couldMatch(s, t)).length;
   assert.ok(skipped > plan.length / 4, `skipped ${skipped} of ${plan.length} on generic-university.html`);
 });
+
+// Phase 2: candidates + cheerio .filter() must return exactly what $() returns, in the same order.
+const { candidateElements, compileSelector } = require('../src/selector-prefilter.js');
+const viaIndex = ($$, index, selector) => {
+  const spec = { selector };
+  if (!couldMatch(spec, index)) return [];
+  const c = candidateElements(spec, index);
+  return (c ? (c.length ? $$(c).filter(selector) : $$([])) : $$(selector)).toArray();
+};
+
+test('phase 2 returns the same elements in the same order as $()', () => {
+  const many = Array.from({ length: 40 }, (_, i) => `<i class="many" data-n="${i}"></i>`).join('');
+  const html = `<body><ul class="nav nav"><li class="a">1</li><li class="b a">2</li></ul>
+    <section><p class="a" data-x="1">p</p><div><p data-x="2"><a class="a" href="/x?utm=1">a</a></p></div></section>
+    ${many}<template><b class="a">t</b></template></body>`;
+  const $$ = cheerio.load(html);
+  const index = pageTokens($$);
+  const selectors = [
+    '.a', 'li.a', '.b, p.a', 'p, li', '[data-x], .b', 'section p[data-x]', 'div > p > a.a', 'ul.nav li',
+    'li + li', 'li ~ li.a', 'a[href*="utm="]', '.many', 'i.many[data-n^="3"]', 'b.a', 'template b', '.nav',
+    '[data-x="2"] a, li.b', '.a.b', '#none, .a',
+  ];
+  for (const s of selectors) assert.deepStrictEqual(viaIndex($$, index, s), $$(s).toArray(), s);
+});
+
+test('selectors phase 2 cannot answer fall back to $()', () => {
+  assert.equal(compileSelector('a:first').subject, null);
+  assert.equal(compileSelector('div *').subject, null);
+  assert.equal(compileSelector('div [rel!=x]').subject, null);
+  assert.equal(compileSelector('p, *').subject, null);
+  assert.deepStrictEqual(compileSelector('div > a.x').subject, [['<a', '[class', '.x']]);
+});
+
+test('every shipped domPlan selector: phase 2 equals $() on the fixture pages', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const DeTECHtor = require('../src/detechtor.js');
+  const plan = new DeTECHtor().domPlan;
+  const dir = path.join(__dirname, 'fixtures/pages');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
+  const pages = [PAGE, ...files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))];
+  for (const html of pages) {
+    const $$ = cheerio.load(html);
+    const index = pageTokens($$);
+    for (const { selector } of plan) {
+      let expected;
+      try { expected = $$(selector).toArray(); } catch { continue; }
+      assert.deepStrictEqual(viaIndex($$, index, selector), expected, selector);
+    }
+  }
+});
