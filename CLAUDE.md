@@ -124,7 +124,8 @@ Key settings in `src/config.js`:
 3. Set `higher_ed: true` for university-specific systems
 4. For rebranded products, use the canonical (current) name as the key and list prior names in `_legacy_names: ["Old Name"]`; keep detection patterns for both old and new identifiers
 5. Include multiple detection methods (html, scripts, headers, js) for reliability
-6. Run `npm test` to validate patterns (CI runs it on every pull request). For a technology in a ledger
+6. Run `npm test` to validate patterns (`~/LLM/benchmark-claude/bin/bm-ci` runs it and marks the commit; merge with
+   `~/LLM/benchmark-claude/bin/bm-merge <pr>`, there is no GitHub Actions CI). For a technology in a ledger
    category (CMS, CRM, Marketing Automation, Chatbot, Accessibility, Site Search) that means two more gates:
    - `scripts/lint-ledger-categories.js`: the technology needs an entry in `patterns/ledger-category-review.json`
      whose `ledger_categories` agree with the engine. A new technology in the six, or a changed category, fails
@@ -176,7 +177,7 @@ engine actually loads, and measures every regex on 1 MB adversarial inputs.
 ### Testing Commands
 
 ```bash
-# All pattern gates (the same chain CI runs)
+# All pattern gates (the same chain bm-ci runs)
 npm test
 
 # Run regression tests against known sites
