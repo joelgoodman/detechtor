@@ -6,22 +6,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 deTECHtor is a Node.js technology detection engine that identifies web technologies on websites, with **specialized patterns for higher education systems** (LMS, SIS, CRM, CMS). It uses Puppeteer for headless browser scanning and pattern matching against HTML, headers, scripts, cookies, and JavaScript objects.
 
-This powers the **technology stack analysis** feature of SpeedyU, enabling competitive intelligence like:
+This powers the **technology stack analysis** feature of Benchmark, enabling competitive intelligence like:
 - "Which universities use Canvas vs Blackboard?"
 - "What CMS is gaining market share in higher ed?"
 - "Track when a competitor switches their tech stack"
 
 ## Ecosystem Context
 
-This is part of the SpeedyU competitive intelligence platform:
+This is part of the Benchmark competitive intelligence platform:
 
 | Repository | Language | Purpose |
 |------------|----------|---------|
 | **detechtor** (this repo) | Node.js | Technology detection - identifies tech stacks |
-| **benchmark-agent** (`~/LLM/benchmark-agent`) | Ruby | Data collection - orchestrates Lighthouse/AXE/deTECHtor |
-| **speedyu-benchmark** (`~/LLM/speedyu-benchmark`) | Python | Intelligence platform - peer benchmarking, reports |
+| **benchmark-agent** (`~/LLM/benchmark-agent`) | Ruby | Data collection - weekly Lighthouse and AXE scans |
+| **speedyu-benchmark** (`~/LLM/speedyu-benchmark`) | Python | Intelligence platform and database schema owner |
 
-The benchmark-agent calls deTECHtor via CLI during each site scan.
+**The weekly scans do not run deTECHtor.** benchmark-agent can call the CLI, but detection is switched off in the scan
+fleet. Detections reach the database only as reviewed loads, generated and applied as migrations in speedyu-benchmark
+(`backend/scripts/generate_detechtor_load*.py`). A pattern change here therefore changes no published data until the next
+load. Technology names and categories feed those loads, so treat renaming or re-categorizing one as a data change.
+
+**This repository is public.** Don't commit credentials, database details, client names or scan data.
 
 ## Common Commands
 
@@ -57,13 +62,17 @@ npm run patterns-report
 
 Loaded in order by `src/config.js` — later files override earlier ones on name collisions, so higher-ed files take precedence over the WebAppAnalyzer base.
 
-- `generated/webappanalyzer-merged.json` - Base: ~6,400 patterns imported from WebAppAnalyzer. Build artifact — never hand-edit (UNI-237); `npm test` gates on `scripts/lint-generated.js`.
+- `generated/webappanalyzer-merged.json` - Base: ~6,400 patterns imported from WebAppAnalyzer. Build artifact — never hand-edit (UNI-237): `.claude/settings.json` denies edits and `npm test` gates on `scripts/lint-generated.js`. Only `npm run update-patterns` writes it.
 - `general-analytics-extensions.json` - GA4, Adobe Analytics, and other general patterns not in the base
 - `fediverse-social-patterns.json` - Fediverse / social networking overrides
 - `higher-ed-cms.json` - Higher-ed CMSes (TerminalFour, Cascade, Modern Campus CMS, Ingeniux, Finalsite, etc.)
 - `higher-ed-lms.json` - LMSes + assessment / proctoring / courseware (Canvas, Blackboard, Moodle, D2L Brightspace, Turnitin, Respondus, Pearson, etc.)
 - `higher-ed-sis.json` - Student info / ERP / financial aid / admissions / curriculum (Banner, Colleague, PeopleSoft, Workday Student, Anthology Student, Slate, DegreeWorks, etc.)
-- `higher-ed-infra.json` - Auth, library, CRM/advancement, events, payments, video, search, safety, BI, research
+- `higher-ed-infra.json` - Auth, library, advancement, events, payments, video, search, safety, BI, research
+- `higher-ed-accessibility.json` - Accessibility overlays and QA (UserWay, accessiBe, Monsido, Siteimprove)
+- `higher-ed-chat.json` - Chatbot and live-chat vendors (LiveChat, Zendesk, Intercom, tawk.to, Mainstay, Gecko Chat)
+- `higher-ed-marketing.json` - Marketing automation (HubSpot, Pardot, Marketo, Mautic, SharpSpring, Merit Pages)
+- `higher-ed-crm.json` - CRMs (Slate, Salesforce, TargetX, Element451)
 
 Rebrands are tracked on each canonical tech via a `_legacy_names` field (e.g., `Modern Campus CMS` lists `"OmniCMS"` as a legacy name and retains the old `omniupdate` / `omni-cms` detection patterns).
 
@@ -119,7 +128,11 @@ Key settings in `src/config.js`:
    - CMS → `patterns/higher-ed-cms.json`
    - LMS / assessment / courseware → `patterns/higher-ed-lms.json`
    - Student info / ERP / financial aid / admissions / curriculum → `patterns/higher-ed-sis.json`
-   - Auth / library / CRM / events / payments / video / etc. → `patterns/higher-ed-infra.json`
+   - CRM → `patterns/higher-ed-crm.json`
+   - Marketing automation → `patterns/higher-ed-marketing.json`
+   - Chatbot / live chat → `patterns/higher-ed-chat.json`
+   - Accessibility overlay / QA → `patterns/higher-ed-accessibility.json`
+   - Auth / library / events / payments / video / etc. → `patterns/higher-ed-infra.json`
 2. Use an appropriate category from existing patterns
 3. Set `higher_ed: true` for university-specific systems
 4. For rebranded products, use the canonical (current) name as the key and list prior names in `_legacy_names: ["Old Name"]`; keep detection patterns for both old and new identifiers
@@ -189,4 +202,4 @@ npm run test:regression:dry
 
 ## Environment Variables
 
-- `CHROME_EXECUTABLE_PATH` - Path to Chrome/Chromium binary (default: `/usr/bin/chromium`)
+- `CHROME_EXECUTABLE_PATH` - Path to Chrome/Chromium binary (default: the installed Chrome or Chromium on macOS, `/usr/bin/chromium` elsewhere)

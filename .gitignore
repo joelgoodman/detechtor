@@ -114,6 +114,10 @@ patterns/*.backup
 # yarn.lock
 # pnpm-lock.yaml
 
+# Claude Code: settings.json is committed, the rest is local
+.claude/settings.local.json
+.claude/worktrees/
+
 # UNI-142 lint backups (git history is the real backup)
 patterns/_archive/*.bak
 .superpowers/
